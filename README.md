@@ -2,7 +2,7 @@
 
 A customer relationship management (CRM) dashboard built as a course project for the **AI Developer Course — Hebrew University of Jerusalem, 2026**.
 
-Live demo: [vitaflow-crm on Streamlit Cloud](https://vitaflow-crm-rochelle24create.streamlit.app)
+Live demo: [VitaFlow CRM on Streamlit Cloud](https://vitaflow-crm-jxtgmndxka2wdfo9uwc4xm.streamlit.app/)
 
 ---
 
