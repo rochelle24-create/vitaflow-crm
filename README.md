@@ -37,6 +37,17 @@ This demonstrates a key concept in production web applications: **stateless fron
 
 ---
 
+## Live Demo Rules
+
+The live demo is shared, so anyone who opens it can add, flag and remove customers.
+
+- **New customer email addresses must end with `@example.com`.** The database rejects any other address.
+- **Do not enter real names, real email addresses, or any real personal information.** Use made-up names only. The database does not check names, so this rule depends on you.
+- **The 91 demo customers are protected** and cannot be removed. You can remove the customers you add.
+- **Do not paste real customer data into the app.** Anything you type is visible to everyone who opens the demo.
+
+---
+
 ## What This Project Does
 
 VitaFlow CRM is a fully functional customer dashboard with:

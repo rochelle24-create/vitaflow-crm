@@ -6,11 +6,15 @@ Requires .streamlit/secrets.toml with:
   url = "https://<project>.supabase.co"
   key = "sb_publishable_..."
 """
+import re
 from datetime import datetime
 
 import pandas as pd
 import streamlit as st
 from supabase import create_client
+
+# Only reserved example.com addresses are accepted, so no real inbox can be targeted.
+EXAMPLE_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@example\.com$", re.IGNORECASE)
 
 # ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
@@ -157,8 +161,9 @@ def db_add_customer(data):
 
 
 def db_remove_customer(cid):
+    # Seeded demo customers (is_seed = true) can never be deleted from the app.
     sb = get_supabase()
-    sb.table("customers").delete().eq("id", cid).execute()
+    sb.table("customers").delete().eq("id", cid).eq("is_seed", False).execute()
 
 
 def db_toggle_flag(cid, note=""):
@@ -190,7 +195,7 @@ def dialog_add_customer():
             city     = st.text_input("City")
             username = st.text_input("Username (optional)")
         with c2:
-            email  = st.text_input("Email *")
+            email  = st.text_input("Email * (must end in @example.com)", placeholder="made.up.name@example.com")
             plan   = st.selectbox("Plan", ["Starter", "Wellness Pro", "Family", "Enterprise"])
             am_idx = st.selectbox(
                 "Account Manager", range(len(ACCOUNT_MANAGERS)),
@@ -203,6 +208,8 @@ def dialog_add_customer():
         if st.form_submit_button("Add Customer", type="primary", use_container_width=True):
             if not name.strip() or not email.strip():
                 st.error("Name and email are required.")
+            elif not EXAMPLE_EMAIL_RE.match(email.strip()):
+                st.error("This is a shared demo. Please use an address ending in @example.com.")
             else:
                 db_add_customer({
                     "name": name.strip(), "email": email.strip(),
@@ -268,6 +275,14 @@ st.markdown(
     </div>
     """,
     unsafe_allow_html=True,
+)
+
+st.info(
+    "**Shared demo. Please don't enter real information.** "
+    "Use made-up names only, and an email address ending in @example.com. "
+    "Anyone who opens this demo can see and change the customers you add. "
+    "The 91 demo customers are protected and can't be removed.",
+    icon="🔒",
 )
 
 # ── Tabs ──────────────────────────────────────────────────────────────────────
@@ -514,7 +529,9 @@ with t_customers:
                 if st.button(flag_label, key="btn_flag"):
                     dialog_flag_customer(cust["id"])
             with a2:
-                if st.button("🗑  Remove Customer", key="btn_remove", type="secondary"):
+                if cust.get("is_seed"):
+                    st.caption("Demo customer: can't be removed")
+                elif st.button("🗑  Remove Customer", key="btn_remove", type="secondary"):
                     db_remove_customer(cust["id"])
                     st.session_state.sel_cust_id = None
                     st.toast(f"{cust['name']} removed from CRM.")
